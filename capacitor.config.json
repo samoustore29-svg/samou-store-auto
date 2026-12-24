@@ -2,6 +2,7 @@
 {
   "appId": "com.samoustoreauto.app",
   "appName": "SM AUTO",
-  "webDir": "www",
+  "webDir": ".",
   "bundledWebRuntime": false
-}
+}Fix Android web directory
+
