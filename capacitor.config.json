@@ -1,0 +1,7 @@
+
+{
+  "appId": "com.samoustoreauto.app",
+  "appName": "SM AUTO",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
