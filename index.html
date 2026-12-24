@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171b22">
+<link rel="manifest" href="manifest.webmanifest">
+<title>SAMOU STORE AUTO</title>
+<style>
+:root{--dark:#171b22;--orange:#f28c28;--bg:#f4f5f7;--muted:#667085}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px system-ui,-apple-system,Segoe UI,sans-serif;color:#20242b}
+header{background:var(--dark);color:white;padding:20px 16px 24px}header .brand{font-weight:800;letter-spacing:.4px}header h1{font-size:25px;margin:22px 0 5px}header p{color:#d5d9df;margin:0}
+main{max-width:760px;margin:auto;padding:16px}.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:16px}
+button,.tab{border:0;border-radius:10px;padding:11px 14px;background:#e7e9ed;color:#20242b;font-weight:650;cursor:pointer}
+button.primary,.tab.active{background:var(--orange);color:#171b22}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d0d5dd;border-radius:10px;background:white;font:inherit;margin:5px 0 12px}
+label{font-size:13px;font-weight:700}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{background:white;border-radius:14px;padding:14px;box-shadow:0 1px 4px #10182812}
+.card h3{margin:0 0 6px}.muted{color:var(--muted);font-size:13px}.price{font-size:19px;font-weight:800;color:#16834a;margin:10px 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.section{margin:20px 0}.hidden{display:none!important}
+.pill{display:inline-block;background:#fff1df;color:#8a4b08;border-radius:30px;padding:4px 9px;font-size:12px}
+.notice{background:#fff7e8;padding:12px;border-radius:10px;color:#75420b;font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+hr{border:0;border-top:1px solid #eaecf0;margin:14px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+</style>
+</head>
+<body>
+<header><div class="brand">🚘 SAMOU STORE AUTO</div><h1>La pièce qu'il vous faut.</h1><p>Pièces automobiles • Burkina Faso</p></header>
+<main>
+<div class="tabs">
+<button class="tab active" data-tab="shop">Boutique</button>
+<button class="tab" data-tab="cart">Panier <span id="cartCount">0</span></button>
+<button class="tab" data-tab="admin">Administration</button>
+</div>
+<section id="shop">
+<input id="search" placeholder="Rechercher une pièce, marque ou référence…">
+<div class="actions" id="filters">
+<button class="primary" data-cat="Tout">Tout</button><button data-cat="Filtres">Filtres</button><button data-cat="Batteries">Batteries</button><button data-cat="Pneus">Pneus</button><button data-cat="Autres pièces">Autres</button>
+</div>
+<div class="section grid" id="products"></div>
+</section>
+<section id="cart" class="hidden">
+<h2>Mon panier</h2><div id="cartItems"></div><div class="card"><div class="row"><b>Total estimatif</b><b id="total">0 FCFA</b></div></div>
+<div class="section card">
+<h3>Informations de commande</h3>
+<label>Nom du client</label><input id="customerName" placeholder="Votre nom">
+<label>Téléphone</label><input id="customerPhone" placeholder="+226 …">
+<label>Ville et adresse de livraison</label><input id="customerAddress" placeholder="Ville, quartier, secteur">
+<label>Type de client</label><select id="customerType"><option>Particulier</option><option>Professionnel / Garage / Entreprise</option></select>
+<label>Paiement souhaité</label><select id="payment"><option>Orange Money (confirmation manuelle)</option><option>Paiement à la livraison</option></select>
+<div class="notice">Orange Money est proposé comme moyen de paiement souhaité. Le transfert et sa vérification se font manuellement avec le vendeur ; aucun paiement automatique n'est activé dans cette version.</div>
+<button class="primary" style="width:100%;margin-top:12px" id="orderBtn">Envoyer la commande sur WhatsApp</button>
+</div></section>
+<section id="admin" class="hidden">
+<h2>Espace administrateur</h2>
+<div class="notice">Prototype local : les données sont enregistrées dans le navigateur de cet appareil. Avant une mise en ligne publique, il faudra ajouter une authentification sécurisée et une base de données partagée.</div>
+<div class="section card">
+<h3>Connexion administrateur</h3>
+<label>Identifiant</label><input id="adminUser" value="samou">
+<label>Mot de passe</label><input id="adminPass" type="password" placeholder="Mot de passe administrateur">
+<button class="primary" id="loginBtn">Se connecter</button><p class="muted" id="loginMsg">Identifiant préparé : samou. Définissez votre mot de passe lors de la première connexion.</p>
+</div>
+<div id="adminPanel" class="hidden">
+<div class="section card">
+<h3>Ajouter un produit</h3>
+<label>Nom du produit</label><input id="pName" placeholder="Ex. Filtre à carburant Toyota">
+<label>Catégorie</label><select id="pCat"><option>Filtres</option><option>Batteries</option><option>Pneus</option><option>Autres pièces</option></select>
+<label>Prix (FCFA)</label><input id="pPrice" type="number" min="1">
+<label>Stock (quantité)</label><input id="pStock" type="number" min="0" value="0">
+<label>Référence / compatibilité</label><input id="pRef" placeholder="Ex. Toyota Corolla, référence…">
+<button class="primary" id="addProduct">Enregistrer le produit</button>
+</div>
+<div class="section card"><h3>Catalogue et stock</h3><div id="adminProducts"></div></div>
+<div class="section card"><h3>Commandes enregistrées sur cet appareil</h3><div id="orders"></div></div>
+</div>
+</section>
+</main>
+<footer>SAMOU STORE AUTO • +226 77436212 • WhatsApp +226 70920231</footer>
+<script>
+const seed=[
+{name:"Filtre à air Toyota",category:"Filtres",price:6500,stock:10,ref:"Toyota / Lexus"},
+{name:"Filtre à huile",category:"Filtres",price:3500,stock:15,ref:"Plusieurs références"},
+{name:"Filtre habitacle Lexus",category:"Filtres",price:5000,stock:8,ref:"Lexus"},
+{name:"Batterie automobile",category:"Batteries",price:35000,stock:0,ref:"Sur commande selon véhicule"},
+{name:"Pneu poids lourd 315/80 R22.5",category:"Pneus",price:125000,stock:0,ref:"Sur commande"}
+];
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+let products=get("ssa_products",seed), cart=get("ssa_cart",[]), orders=get("ssa_orders",[]), activeCat="Tout", logged=false;
+const money=n=>Number(n).toLocaleString("fr-FR")+" FCFA";
+function save(){localStorage.setItem("ssa_products",JSON.stringify(products));localStorage.setItem("ssa_cart",JSON.stringify(cart));localStorage.setItem("ssa_orders",JSON.stringify(orders))}
+function renderProducts(){
+ let q=document.getElementById("search").value.toLowerCase();
+ document.getElementById("products").innerHTML=products.filter(p=>(activeCat==="Tout"||p.category===activeCat)&&(p.name+" "+p.ref).toLowerCase().includes(q)).map((p,i)=>`<article class="card"><span class="pill">${p.category}</span><h3>${esc(p.name)}</h3><div class="muted">${esc(p.ref||"Pièce automobile")}</div><div class="price">${money(p.price)}</div><div class="muted">${p.stock>0?"En stock : "+p.stock:"Sur commande / disponibilité à confirmer"}</div><button class="primary" style="width:100%;margin-top:12px" onclick="addCart(${products.indexOf(p)})">Ajouter au panier</button></article>`).join("")||"<p>Aucun produit trouvé.</p>";
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function addCart(i){let p=products[i],x=cart.find(x=>x.name===p.name);if(x)x.qty++;else cart.push({...p,qty:1});save();renderCart();alert("Produit ajouté au panier.")}
+function renderCart(){
+ document.getElementById("cartCount").textContent=cart.reduce((s,x)=>s+x.qty,0);
+ document.getElementById("cartItems").innerHTML=cart.map((x,i)=>`<div class="card section"><div class="row"><b>${esc(x.name)}</b><b>${money(x.price*x.qty)}</b></div><p class="muted">${x.qty} × ${money(x.price)}</p><div class="actions"><button onclick="changeQty(${i},-1)">−</button><button onclick="changeQty(${i},1)">+</button><button onclick="removeItem(${i})">Retirer</button></div></div>`).join("")||"<p>Votre panier est vide.</p>";
+ document.getElementById("total").textContent=money(cart.reduce((s,x)=>s+x.price*x.qty,0));
+}
+function changeQty(i,d){cart[i].qty+=d;if(cart[i].qty<=0)cart.splice(i,1);save();renderCart()}
+function removeItem(i){cart.splice(i,1);save();renderCart()}
+function renderAdmin(){
+ document.getElementById("adminProducts").innerHTML=products.map((p,i)=>`<div class="section"><b>${esc(p.name)}</b><p class="muted">${money(p.price)} • Stock ${p.stock} • ${esc(p.category)}</p><div class="actions"><button onclick="editPrice(${i})">Modifier prix</button><button onclick="editStock(${i})">Modifier stock</button><button onclick="deleteProduct(${i})">Supprimer</button></div></div><hr>`).join("");
+ document.getElementById("orders").innerHTML=orders.map(o=>`<div class="section"><b>${esc(o.id)}</b><p class="muted">${esc(o.customer)} • ${esc(o.phone)} • ${esc(o.payment)}</p><p>${money(o.total)} • ${esc(o.status)}</p></div>`).join("")||"<p class='muted'>Aucune commande enregistrée sur cet appareil.</p>";
+}
+function editPrice(i){let v=prompt("Nouveau prix en FCFA",products[i].price);if(v!==null&&Number(v)>0){products[i].price=Number(v);save();renderProducts();renderAdmin()}}
+function editStock(i){let v=prompt("Nouveau stock",products[i].stock);if(v!==null&&Number.isInteger(Number(v))&&Number(v)>=0){products[i].stock=Number(v);save();renderProducts();renderAdmin()}}
+function deleteProduct(i){if(confirm("Supprimer ce produit ?")){products.splice(i,1);save();renderProducts();renderAdmin()}}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));document.getElementById(b.dataset.tab).classList.remove("hidden");document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));if(b.dataset.tab==="admin")renderAdmin()});
+document.getElementById("filters").onclick=e=>{let b=e.target.closest("button[data-cat]");if(!b)return;activeCat=b.dataset.cat;document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("primary",x===b));renderProducts()};
+document.getElementById("search").oninput=renderProducts;
+document.getElementById("loginBtn").onclick=()=>{
+ let u=document.getElementById("adminUser").value.trim(),p=document.getElementById("adminPass").value;
+ let stored=localStorage.getItem("ssa_admin_hash");
+ if(!stored){if(u!=="samou"||p.length<8){document.getElementById("loginMsg").textContent="Utilisez samou et choisissez un mot de passe d'au moins 8 caractères pour initialiser l'accès.";return}localStorage.setItem("ssa_admin_hash",btoa(p));stored=btoa(p)}
+ if(u==="samou"&&btoa(p)===stored){logged=true;document.getElementById("adminPanel").classList.remove("hidden");document.getElementById("loginMsg").textContent="Connexion ouverte sur cet appareil.";renderAdmin()}else document.getElementById("loginMsg").textContent="Identifiant ou mot de passe incorrect.";
+};
+document.getElementById("addProduct").onclick=()=>{let n=pName.value.trim(),pr=Number(pPrice.value),st=Number(pStock.value);if(!n||pr<=0||st<0||!Number.isInteger(st)){alert("Vérifiez les champs.");return}products.push({name:n,category:pCat.value,price:pr,stock:st,ref:pRef.value.trim()});save();pName.value=pPrice.value=pRef.value="";pStock.value="0";renderProducts();renderAdmin();alert("Produit enregistré.")};
+document.getElementById("orderBtn").onclick=()=>{
+ if(!cart.length){alert("Panier vide.");return}
+ let customer=customerName.value.trim(),phone=customerPhone.value.trim(),address=customerAddress.value.trim();
+ if(!customer||!phone||!address){alert("Complétez le nom, le téléphone et l'adresse.");return}
+ let total=cart.reduce((s,x)=>s+x.price*x.qty,0),payment=document.getElementById("payment").value;
+ let msg=`Bonjour SAMOU STORE AUTO, je souhaite commander :\n${cart.map(x=>"- "+x.name+" x"+x.qty+" : "+money(x.price*x.qty)).join("\n")}\nTotal estimatif : ${money(total)}\nNom : ${customer}\nTéléphone : ${phone}\nAdresse : ${address}\nType : ${customerType.value}\nPaiement souhaité : ${payment}\nMerci de confirmer la disponibilité et les modalités.`;
+ orders.push({id:"SSA-"+Date.now(),customer,phone,total,payment,status:"À confirmer"});save();renderAdmin();
+ window.open("https://wa.me/22670920231?text="+encodeURIComponent(msg),"_blank");
+ cart=[];save();renderCart();
+};
+renderProducts();renderCart();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
